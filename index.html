@@ -1513,6 +1513,7 @@ let textPoints = [];
 // --- 2027 真实跨年 ---
 const NEW_YEAR_TARGET = new Date(2027, 0, 1, 0, 0, 0);
 let experienceStarted = false;
+let sceneReady = false;
 
 function updateNewYearTimer() {
     const timerEl = document.getElementById('countdown-timer');
@@ -1530,13 +1531,12 @@ function updateNewYearTimer() {
     } else {
         timerEl.textContent = '🎉 2027 新年快乐！';
         labelEl.textContent = '已跨入 2027 年 · 点击按钮重温跨年瞬间';
-        if (!experienceStarted && currentState === STATE.IDLE) {
+        if (!experienceStarted && currentState === STATE.IDLE && sceneReady) {
             startExperience();
         }
     }
 }
 setInterval(updateNewYearTimer, 250);
-updateNewYearTimer();
 
 // --- 飘动新年祝福词 ---
 const BLESSINGS = [
@@ -1686,7 +1686,7 @@ class Firework3D {
 }
 
 // --- Start Sequence ---
-window.startExperience = function() {
+function startExperience() {
     if (experienceStarted) return;
     experienceStarted = true;
     
@@ -1698,7 +1698,8 @@ window.startExperience = function() {
     setTimeout(() => btnOverlay.style.display = 'none', 1000);
     
     runCountdown();
-};
+}
+window.startExperience = startExperience;
 
 function runCountdown() {
     currentState = STATE.COUNTDOWN;
@@ -2676,8 +2677,10 @@ function handleGesture(landmarks) {
 }
 
 initThree();
+sceneReady = true;
 animate();
 setupMediaPipe();
+updateNewYearTimer();
 
 // 调试钩子：URL 加 ?demo 可在载入 1.2 秒后自动开始跨年秀（无需点击）
 if (new URLSearchParams(location.search).has('demo')) {
